@@ -1,11 +1,29 @@
-# ahmed-bluff-body
+# Ahmed Bluff Body CFD Validation
 Ahmed bluff body geometry and OpenFOAM validation runs
 
+### Current results
 
+| case_id | case directory | decklid angle | solver | turbulence model | c_d | c_l |
+| --- | :--- | --- | --- | --- | --- | --- |
+| 1-A | openfoam_rans | 25 | simpleFoam | RAS - kOmegaSST | | |
+| 1-B | openfoam_rans | 35 | simpleFoam | RAS - kOmegaSST | | |
+| 2-A | openfoam_les | 25 | pisoFoam | LES - SpalartAllmarasDDES | | |
+| 2-B | openfoam_les | 35 | pisoFoam | LES - SpalartAllmarasDDES | | |
+
+<b>Mesh properties by case </b>
+| case_id | cell count | y+ min | y+ max | y+ mean |  snappyHexMeshDict |
+| --- | --- | --- | --- | --- | --- |
+| 1-A | | | | | snappyHexMeshDict_1A |
+| 1-B | | | | | snappyHexMeshDict_1B |
+| 2-A | | | | | snappyHexMeshDict_2A |
+| 2-B | | | | | snappyHexMeshDict_2B |
+
+
+### Existing results
 <table style="width:100%">
   <tr>
     <td>type</td>
-    <td>declid angle</td>
+    <td>decklid angle</td>
     <td>c_d</td>
     <td>c_l</td>
     <td>solver</td>
@@ -23,7 +41,7 @@ Ahmed bluff body geometry and OpenFOAM validation runs
     <th rowspan="6">cfd</th>
     <td>0.300</td>
     <td>0.316</td>
-    <th rowspan="6">simpleFOAM</th>
+    <th rowspan="6">simpleFoam</th>
   </tr>
   <tr>
     <td>0.266</td>
@@ -55,7 +73,7 @@ Ahmed bluff body geometry and OpenFOAM validation runs
     <th rowspan="3">cfd</th>
     <td>0.313</td>
     <td>0.212</td>
-    <th rowspan="3">simpleFOAM</th>
+    <th rowspan="3">simpleFoam</th>
   </tr>
   <tr>
     <td>0.292</td>
@@ -89,3 +107,18 @@ Ahmed bluff body geometry and OpenFOAM validation runs
     <td>0.008</td>
   </tr>
 </table>
+
+### OpenFOAM run info
+| refinement level | layer thickness (m) |
+| --- | --- |
+| 0 | 1 |
+| 1	| 0.5 |
+| 2	| 0.25 |
+| 3	| 0.125 |
+| 4	| 0.0625 |
+| 5	| 0.03125 |
+| 6	| 0.015625 |
+| 7	| 0.0078125 |
+| 8	| 0.00390625 |
+| 9	| 0.001953125 |
+| 10 | 0.0009765625 |
