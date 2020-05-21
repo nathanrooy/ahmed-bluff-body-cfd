@@ -1,23 +1,25 @@
 # Ahmed Bluff Body CFD Validation
-The purpose of this repo is to serve as a starting point for further automotive/motorsport CFD or as a resource for CFD code validation. The Ahmed bluff body geometry is included so anyone can use it their simulations. If you would like to add a validation case, please open a pull request and I'll add it! Thanks!
+The purpose of this repo is to serve as a starting point for further automotive/motorsport CFD or as a resource for CFD code validation. The Ahmed bluff body geometry is included so anyone can use it in their simulations. If you would like to add a validation case, please open a pull request and I'll add it! Thanks!
 <center><p><img src="docs/ahmed.gif"></p></center>
 
 ### Current results
 
-| case_id | case directory | decklid angle | solver | turbulence model | c_d | c_l |
-| --- | :--- | --- | --- | --- | --- | --- |
-| 1-A | openfoam_rans | 25 | simpleFoam | RAS - kOmegaSST | | |
-| 1-B | openfoam_rans | 35 | simpleFoam | RAS - kOmegaSST | | |
-| 2-A | openfoam_les | 25 | pisoFoam | LES - SpalartAllmarasDDES | | |
-| 2-B | openfoam_les | 35 | pisoFoam | LES - SpalartAllmarasDDES | | |
+| case_id | case directory | decklid angle | solver | turbulence model | c<sub>d</sub> | c<sub>d</sub> error | c<sub>l</sub> | c<sub>l</sub> error |
+| --- | :--- | --- | --- | --- | --- | --- | --- | --- |
+| 1-A | openfoam_rans | 25 | simpleFoam | RAS - kOmegaSST | 0.299 | 0.000 | 0.339 | -0.006 |
+| 1-B | openfoam_rans | 35 | simpleFoam | RAS - kOmegaSST | | | | |
+| 2-A | openfoam_les | 25 | pisoFoam | LES - SpalartAllmarasDDES | | | | | 
+| 2-B | openfoam_les | 35 | pisoFoam | LES - SpalartAllmarasDDES | | | | |
+* c_d and c_l values are calculated by averaging the last 50 time steps for rans case
 
 <b>Mesh properties by case </b>
 | case_id | cell count | y+ min | y+ max | y+ mean |  snappyHexMeshDict |
 | --- | --- | --- | --- | --- | --- |
-| 1-A | | | | | snappyHexMeshDict_1A |
+| 1-A | 8,250,693 | 0.313 | 340.130 | 13.244 | snappyHexMeshDict_1A |
 | 1-B | | | | | snappyHexMeshDict_1B |
 | 2-A | | | | | snappyHexMeshDict_2A |
 | 2-B | | | | | snappyHexMeshDict_2B |
+* y+ values are for ahmed-body only
 
 
 ### Existing results
@@ -25,8 +27,8 @@ The purpose of this repo is to serve as a starting point for further automotive/
   <tr>
     <td>type</td>
     <td>decklid angle</td>
-    <td>c_d</td>
-    <td>c_l</td>
+    <td>c<sub>d</sub></td>
+    <td>c<sub>l</sub></td>
     <td>solver</td>
     <td>source</td>
   </tr>
@@ -108,18 +110,3 @@ The purpose of this repo is to serve as a starting point for further automotive/
     <td>0.008</td>
   </tr>
 </table>
-
-### OpenFOAM run info
-| refinement level | layer thickness (m) |
-| --- | --- |
-| 0 | 1 |
-| 1	| 0.5 |
-| 2	| 0.25 |
-| 3	| 0.125 |
-| 4	| 0.0625 |
-| 5	| 0.03125 |
-| 6	| 0.015625 |
-| 7	| 0.0078125 |
-| 8	| 0.00390625 |
-| 9	| 0.001953125 |
-| 10 | 0.0009765625 |
