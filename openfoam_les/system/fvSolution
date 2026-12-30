@@ -35,6 +35,11 @@ solvers
         relTol          0;
     }
 
+    Phi
+    {
+        $p;
+    }
+
     "(U|k|B|nuTilda)"
     {
         solver          smoothSolver;
@@ -48,6 +53,11 @@ PISO
 {
     nCorrectors     3;
     nNonOrthogonalCorrectors 0;
+}
+
+potentialFlow
+{
+    nNonOrthogonalCorrectors 10;
 }
 
 relaxationFactors

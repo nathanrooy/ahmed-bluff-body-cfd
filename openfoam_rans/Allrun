@@ -15,7 +15,7 @@ mkdir -p constant/triSurface
 cp "$GEOM_SRC" constant/triSurface/ahmed_body.stl
 
 # mesh
-runApplication surfaceFeatures
+runApplication surfaceFeatureExtract
 runApplication blockMesh
 runApplication decomposePar -copyZero
 runParallel snappyHexMesh -overwrite

@@ -105,10 +105,10 @@ castellatedMeshControls
     
     features
     (
-//        {
-//            file "ahmed_body.eMesh";
-//            level 9;
-//        }
+        {
+            file "ahmed_body.eMesh";
+            level 9;
+        }
     );
 
 

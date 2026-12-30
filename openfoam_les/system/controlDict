@@ -16,14 +16,13 @@ FoamFile
 
 application     pisoFoam;
 
-startFrom       startTime;
+startFrom       latestTime;
 
 startTime       0;
 
 stopAt          endTime;
 
-//endTime         0.7;
-endTime 0.001;
+endTime         0.7;
 
 deltaT          1e-4;
 

@@ -1,4 +1,8 @@
 # Ahmed Bluff Body CFD Validation
+
+[![OpenFOAM v2412](https://img.shields.io/badge/OpenFOAM-v2412%20(ESI)-007acc)](https://www.openfoam.com/news/main-news/openfoam-v2412)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 The purpose of this repo is to serve as a starting point for further automotive/motorsport CFD or as a resource for CFD code validation. The Ahmed bluff body geometry is included so anyone can use it in their simulations. If you would like to add a validation case, please open a pull request and I'll add it! Thanks!
 <center><p><img src="docs/ahmed.gif"></p></center>
 

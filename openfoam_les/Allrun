@@ -14,6 +14,7 @@ fi
 mkdir -p constant/triSurface
 cp "$GEOM_SRC" constant/triSurface/ahmed_body.stl
 
+runApplication surfaceFeatureExtract
 runApplication blockMesh
 cp system/decomposeParDict.hierarchical system/decomposeParDict
 runApplication decomposePar -copyZero
