@@ -37,7 +37,7 @@ boundaryField
         type            fixedValue;
         value           uniform 0;
     }
-    ahmed_bodyGroup
+    "ahmed_body.*"
     {
         type            fixedValue;
         value           uniform 0;

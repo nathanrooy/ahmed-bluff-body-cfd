@@ -1,41 +1,45 @@
 /*--------------------------------*- C++ -*----------------------------------*\
-  =========                 |
-  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     | Website:  https://openfoam.org
-    \\  /    A nd           | Version:  7
-     \\/     M anipulation  |
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
 \*---------------------------------------------------------------------------*/
 
+// Primary aerodynamic coefficients for the Ahmed body (excluding stilts).
+// Matches tared wind-tunnel convention (Ahmed et al., 1984; ERCOFTAC):
+//   - Origin (0, 0, 0): bottom-center of vertical rear base on ground plane
+//   - Body bounds     : x in [-1.044, 0] m, y in [-0.1945, 0.1945] m, z in [0.050, 0.338] m
+//   - Reference area  : Aref = W * H = 0.389 * 0.288 = 0.112032 m^2 (body only, stilts excluded)
+//   - Reference length: lRef = L = 1.044 m
+//   - Moment center   : CofR = (-0.522 0 0) m (body mid-length projected onto ground centerline)
 forceCoeffs1
 {
     type            forceCoeffs;
-
     libs            ("libforces.so");
 
     writeControl    timeStep;
     timeInterval    1;
-
     log             yes;
 
+    // ahmed_bodyGroup includes nose, box, slant, and rear_base (excludes ahmed_body_stilts)
     patches         (ahmed_bodyGroup);
-    rho             rhoInf;      // Indicates incompressible
-    rhoInf          1;           // Redundant for incompressible
+    rho             rhoInf;
+    rhoInf          1;
     liftDir         (0 0 1);
     dragDir         (1 0 0);
-    CofR            (0.72 0 0);  // Axle midpoint on ground
+    CofR            (-0.522 0 0);
     pitchAxis       (0 1 0);
     magUInf         40;
-    lRef            0.470;        // Wheelbase length
-    Aref            0.115032;
-    /*
-    binData
-    {
-        nBin        20;          // output data into 20 bins
-        direction   (1 0 0);     // bin direction
-        cumulative  yes;
-    }
-    */
+    lRef            1.044;
+    Aref            0.112032;
 }
 
+// Component-level breakdown (Ahmed et al., 1984) & isolated stilt tare tracking
+forceCoeffs_nose   { $forceCoeffs1; log no; patches (ahmed_body_nose); }
+forceCoeffs_box    { $forceCoeffs1; log no; patches (ahmed_body_box); }
+forceCoeffs_slant  { $forceCoeffs1; log no; patches (ahmed_body_slant); }
+forceCoeffs_base   { $forceCoeffs1; log no; patches (ahmed_body_rear_base); }
+forceCoeffs_stilts { $forceCoeffs1; log no; patches (ahmed_body_stilts); }
 
 // ************************************************************************* //

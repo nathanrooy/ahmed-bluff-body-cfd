@@ -40,7 +40,7 @@ boundaryField
         value           uniform 0.24;
     }
     
-    ahmed_bodyGroup
+    "ahmed_body.*"
     {
         type            kqRWallFunction;
         value           uniform 0.24;

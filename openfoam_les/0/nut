@@ -46,7 +46,7 @@ boundaryField
         type            symmetryPlane;
         value           uniform 0;
     }
-    ahmed_bodyGroup
+    "ahmed_body.*"
     {
         type            nutUSpaldingWallFunction;
         value           uniform 0;

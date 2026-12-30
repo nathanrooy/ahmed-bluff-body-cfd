@@ -31,22 +31,22 @@ geometry
     refinementBox_1
     {
         type searchableBox;
-        min (-1.0 -0.7 0.0);
-        max ( 8.0  0.7 2.5);
+        min (-2.0 -0.7 0.0);
+        max ( 7.0  0.7 2.5);
     }
     
     refinementBox_2
     {
         type searchableBox;
-        min (-0.7 -0.6 0.0);
-        max ( 4.0  0.6 1.5);
+        min (-1.7 -0.6 0.0);
+        max ( 3.0  0.6 1.5);
     }
     
     refinementBox_3
     {
         type searchableBox;
-        min (-0.5 -0.5 0.0);
-        max ( 2.0  0.5 0.8);
+        min (-1.5 -0.5 0.0);
+        max ( 1.0  0.5 0.8);
     }
 };
 
@@ -81,7 +81,35 @@ castellatedMeshControls
             patchInfo
             {
                 type wall;
-                inGroups (ahmed_bodyGroup);
+                inGroups (ahmed_wallGroup);
+            }
+            regions
+            {
+                nose
+                {
+                    level (7 8);
+                    patchInfo { type wall; inGroups (ahmed_wallGroup ahmed_bodyGroup); }
+                }
+                box
+                {
+                    level (7 8);
+                    patchInfo { type wall; inGroups (ahmed_wallGroup ahmed_bodyGroup); }
+                }
+                slant
+                {
+                    level (7 8);
+                    patchInfo { type wall; inGroups (ahmed_wallGroup ahmed_bodyGroup); }
+                }
+                rear_base
+                {
+                    level (7 8);
+                    patchInfo { type wall; inGroups (ahmed_wallGroup ahmed_bodyGroup); }
+                }
+                stilts
+                {
+                    level (7 8);
+                    patchInfo { type wall; inGroups (ahmed_wallGroup ahmed_stiltsGroup); }
+                }
             }
         }
     }
@@ -145,7 +173,7 @@ addLayersControls
             nSurfaceLayers 5;
         }
         
-        ahmed_body
+        "ahmed_body.*"
         {
             nSurfaceLayers 10;
         }

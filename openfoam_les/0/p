@@ -34,7 +34,7 @@ boundaryField
     {
         type            zeroGradient;
     }
-    ahmed_bodyGroup
+    "ahmed_body.*"
     {
         type            zeroGradient;
     }

@@ -41,7 +41,7 @@ boundaryField
         value           $internalField;
     }
 
-    ahmed_bodyGroup
+    "ahmed_body.*"
     {
         type            kqRWallFunction;
         value           $internalField;

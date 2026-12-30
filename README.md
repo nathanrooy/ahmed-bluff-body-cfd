@@ -6,6 +6,39 @@
 The purpose of this repo is to serve as a starting point for further automotive/motorsport CFD or as a resource for CFD code validation. The Ahmed bluff body geometry is included so anyone can use it in their simulations. If you would like to add a validation case, please open a pull request and I'll add it! Thanks!
 <center><p><img src="docs/ahmed.gif"></p></center>
 
+### Geometry, Coordinate System & Normalization Conventions
+
+All geometries in `geometry/` follow the **ERCOFTAC Classic Benchmark (Case 9.4 / Lienhart et al.)** Cartesian coordinate frame so experimental wake and slant profiles map directly onto the CFD domain with zero coordinate translation:
+
+- **Coordinate Origin $(0, 0, 0)$:** Bottom-center of the vertical rear base projected onto the wind-tunnel floor ($x = 0$ at the rear base, $y = 0$ on the symmetry plane, $z = 0$ on the ground plane; $+x$ downstream, $+z$ up).
+- **Multi-Region STL Patches:** Each STL is partitioned into five named solids (`nose`, `box`, `slant`, `rear_base`, and `stilts`), allowing OpenFOAM to retain the physical 3D mounting stilts in the flow while excluding stilt forces from the tared body coefficients and logging per-component drag breakdown (Ahmed et al., 1984).
+
+| Parameter | Symbol | Value | Notes |
+| :--- | :---: | :--- | :--- |
+| Overall body length | $L$ | $1.044\text{ m}$ | $x \in [-1.044,\; 0.000]\text{ m}$ (nose fillet radius $R = 0.100\text{ m}$) |
+| Body width | $W$ | $0.389\text{ m}$ | $y \in [-0.1945,\; +0.1945]\text{ m}$ |
+| Body height | $H$ | $0.288\text{ m}$ | $z \in [0.050,\; 0.338]\text{ m}$ |
+| Ground clearance (stilt height) | $c$ | $0.050\text{ m}$ | 4 cylindrical stilts, diameter $d_s = 0.030\text{ m}$, centers at $x = -0.842, -0.372\text{ m}$, $y = \pm 0.1635\text{ m}$ |
+| Rear slant length | $l_s$ | $0.222\text{ m}$ | Constant across slant angles ($\varphi = 25^\circ, 35^\circ$) |
+| Virtual wind-tunnel domain | — | $[-6, 14] \times [-4, 4] \times [0, 8]\text{ m}$ | $64\text{ m}^2$ cross-section ($0.175\%$ body frontal blockage) |
+| Freestream velocity | $U_\infty$ | $40\text{ m/s}$ | Kinematic viscosity $\nu = 1.5 \times 10^{-5}\text{ m}^2/\text{s}$ |
+| Reynolds number | $Re_L$ / $Re_H$ | $2.784 \times 10^6$ / $7.68 \times 10^5$ | Length-based ($U_\infty L / \nu$) and height-based ($U_\infty H / \nu$) |
+| **Reference frontal area** | $A_{\text{ref}}$ | **$0.112032\text{ m}^2$** | Body cross-section $W \times H$ (**stilts excluded**; see note below) |
+| Reference length & moment center | $l_{\text{ref}}$ / $\text{CofR}$ | $1.044\text{ m}$ / $(-0.522, 0, 0)\text{ m}$ | Mid-body length on floor centerline (pitching moment $C_m$ only) |
+
+> **Note on $A_{\text{ref}}$ & Stilt Taring (The 2.7% Normalization Trap):**
+> Following **Ahmed et al. (1984)**, **ERCOFTAC**, and **AhmedML**, primary aerodynamic coefficients (`forceCoeffs1`) integrate pressure and viscous forces over the **four vehicle body patches only** (`nose`, `box`, `slant`, `rear_base` — excluding `stilts`, matching a tared wind-tunnel balance) and normalize by the body cross-section $A_{\text{ref}} = W \times H = 0.112032\text{ m}^2$. Component-level coefficients (`forceCoeffs_nose`, `forceCoeffs_box`, `forceCoeffs_slant`, `forceCoeffs_base`, and `forceCoeffs_stilts`) are also written automatically to `postProcessing/`.
+>
+> When comparing against external CFD studies that include untared stilt forces and/or normalize by the combined body + front-stilt optical silhouette ($0.112032 + 2 \times 0.030 \times 0.050 = 0.115032\text{ m}^2$), note that the denominator alone shifts $C_d$ and $C_l$ by **$2.68\%$** ($0.115032 / 0.112032 = 1.02678$), while physical stilt drag accounts for $\Delta C_d \approx 0.015\text{–}0.020$.
+
+#### Running a Case
+Each OpenFOAM case stages the requested slant-angle STL from `geometry/` automatically (default `ANGLE=25`):
+```bash
+cd openfoam_rans
+./Allrun            # runs 25-degree slant angle
+ANGLE=35 ./Allrun   # runs 35-degree slant angle
+```
+
 ### Current results
 
 | case_id | case directory | decklid angle | solver | turbulence model | c<sub>d</sub> | c<sub>d</sub> error | c<sub>l</sub> | c<sub>l</sub> error |
