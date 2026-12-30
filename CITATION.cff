@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use the geometries, CFD setups, or validation data from this repository in your work, please cite it as below."
+type: software
+title: "Ahmed Bluff Body CFD Validation"
+abstract: "Open-source Ahmed bluff body CAD geometries, OpenFOAM CFD validation setups, and experimental aerodynamic benchmarks for external automotive and motorsport aerodynamics."
+authors:
+  - family-names: "Rooy"
+    given-names: "Nathan"
+repository-code: "https://github.com/nathanrooy/ahmed-bluff-body-cfd"
+url: "https://github.com/nathanrooy/ahmed-bluff-body-cfd"
+license: MIT
+keywords:
+  - cfd
+  - computational-fluid-dynamics
+  - ahmed-body
+  - bluff-body
+  - openfoam
+  - aerodynamics
+  - validation
+  - automotive

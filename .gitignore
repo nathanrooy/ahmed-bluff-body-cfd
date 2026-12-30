@@ -1,0 +1,47 @@
+# OpenFOAM parallel & runtime artifacts
+processor*/
+postProcessing/
+dynamicCode/
+VTK/
+log.*
+*.log
+*.foam
+*.OpenFOAM
+
+# OpenFOAM generated mesh & feature files
+**/constant/polyMesh/
+**/constant/extendedFeatureEdgeMesh/
+*.eMesh
+**/0/cellLevel
+**/0/pointLevel
+**/0/thickness
+**/0/thicknessFraction
+**/0/nSurfaceLayers
+**/0/yPlus
+**/0/phi
+**/0/wallShearStress
+
+# OpenFOAM time directories (scoped to case folders to avoid matching geometry/results names)
+openfoam_*/[1-9]*/
+openfoam_*/0.[0-9]*/
+openfoam_*/[0-9]*e-*/
+
+# CAD backup files (FreeCAD)
+*.FCStd1
+*.FCBak
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
