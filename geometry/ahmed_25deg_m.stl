@@ -1,4 +1,4 @@
-solid Fusion
+solid ahmed_body
 facet normal -1 5.29118195466e-12 -1.58682966418e-12
  outer loop
   vertex -0.1 0.0850500000001 0.15
@@ -200381,4 +200381,4 @@ facet normal 0 -0 -1
   vertex 0.578969764328 0.168628550822 0
  endloop
 endfacet
-endsolid Fusion
+endsolid ahmed_body

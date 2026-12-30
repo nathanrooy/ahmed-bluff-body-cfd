@@ -11,6 +11,7 @@ log.*
 # OpenFOAM generated mesh & feature files
 **/constant/polyMesh/
 **/constant/extendedFeatureEdgeMesh/
+**/constant/triSurface/
 *.eMesh
 **/0/cellLevel
 **/0/pointLevel

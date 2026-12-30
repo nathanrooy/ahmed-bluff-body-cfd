@@ -22,7 +22,7 @@ addLayers       true;
 
 geometry
 {
-    ahmed_25deg_m.stl
+    ahmed_body.stl
     {
         type triSurfaceMesh;
         name ahmed_body;
@@ -67,7 +67,7 @@ castellatedMeshControls
     features
     (
       {
-            file "ahmed_25deg_m.eMesh";
+            file "ahmed_body.eMesh";
             level 8;
         }
     );

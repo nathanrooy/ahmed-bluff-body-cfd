@@ -14,7 +14,7 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-surfaces ("ahmed_25deg_m.stl");
+surfaces ("ahmed_body.stl");
 
 // Identify a feature when angle between faces < includedAngle
 includedAngle       178;

@@ -1,4 +1,4 @@
-solid Exported from Blender-2.79 (sub 0)
+solid ahmed_body
 facet normal 0.000000 0.000000 1.000000
 outer loop
 vertex 0.000000 0.194500 0.338000
@@ -228549,4 +228549,4 @@ vertex 0.568800 -0.167591 0.000000
 vertex 0.570871 -0.169440 0.000000
 endloop
 endfacet
-endsolid Exported from Blender-2.79 (sub 0)
+endsolid ahmed_body
