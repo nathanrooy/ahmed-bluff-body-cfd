@@ -24,8 +24,11 @@ jobs:
       - name: ShellCheck OpenFOAM run scripts
         run: shellcheck openfoam_rans/Allrun openfoam_rans/Allclean openfoam_les/Allrun openfoam_les/Allclean
 
-      - name: Test parametric Gmsh CAD generator (STL + STEP)
+      - name: Test Gmsh geometry generator (STL + STEP)
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            libglu1-mesa libxrender1 libxcursor1 libxft2 libxinerama1
           python3 -m pip install --quiet gmsh
           python3 geometry/generate_geometry.py \
             --slant-angle 25 --stilts true --format step \
@@ -91,7 +94,12 @@ jobs:
                   exit 1
                 fi
                 tail -n 3 "$coeff_file"
-                if grep -qiE "nan|inf" "$coeff_file"; then
+                data_rows=$(grep -v "^[[:space:]]*#" "$coeff_file" | grep -v "^[[:space:]]*$" || true)
+                if [ -z "$data_rows" ]; then
+                  echo "Error: No numeric data rows found in $coeff_file" >&2
+                  exit 1
+                fi
+                if printf "%s\n" "$data_rows" | grep -qiE "(^|[[:space:]])[-+]?(nan|inf)([[:space:]]|$)"; then
                   echo "Error: NaN/Inf detected in $coeff_file" >&2
                   exit 1
                 fi
