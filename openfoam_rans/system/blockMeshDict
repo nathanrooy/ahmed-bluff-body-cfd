@@ -40,12 +40,19 @@ edges
 
 boundary
 (
-    frontAndBack
+    front
     {
-        type patch;
+        type symmetryPlane;
         faces
         (
             (3 7 6 2)
+        );
+    }
+    back
+    {
+        type symmetryPlane;
+        faces
+        (
             (1 5 4 0)
         );
     }
@@ -75,7 +82,7 @@ boundary
     }
     upperWall
     {
-        type patch;
+        type symmetryPlane;
         faces
         (
             (4 5 6 7)

@@ -24,13 +24,13 @@ stopAt          endTime;
 
 endTime         0.7;
 
-deltaT          1e-4;
+deltaT          2.5e-5;
 
 writeControl    timeStep;
 
-writeInterval   1000;
+writeInterval   2000;
 
-purgeWrite      0;
+purgeWrite      2;
 
 writeFormat     binary;
 
@@ -46,6 +46,7 @@ runTimeModifiable true;
 
 functions
 {
+    #include "fieldAverage"
     #include "cuttingPlane"
     #include "streamLines"
     #include "forceCoeffs"

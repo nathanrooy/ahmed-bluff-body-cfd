@@ -40,6 +40,12 @@ solvers
         $p;
     }
 
+    PhiFinal
+    {
+        $p;
+        relTol          0;
+    }
+
     "(U|k|B|nuTilda)"
     {
         solver          smoothSolver;

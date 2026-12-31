@@ -43,6 +43,7 @@ jobs:
   openfoam-v2412-smoke-test:
     name: OpenFOAM v2412 End-to-End Smoke Test
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -50,6 +51,7 @@ jobs:
       - name: Execute RANS (25 & 35 deg) and LES/DDES (25 deg) inside opencfd/openfoam-run:2412
         run: |
           docker run --rm \
+            --shm-size=2g \
             -e OMPI_ALLOW_RUN_AS_ROOT=1 \
             -e OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1 \
             -v "$PWD":/repo:ro \
@@ -70,11 +72,12 @@ jobs:
                 cp -r "/repo/${case_name}" "/tmp/work/${case_name}"
                 cd "/tmp/work/${case_name}"
 
-                # Coarse ~10k-cell override preserving all 5 STL patches (including 30mm stilts) & .eMesh snapping
+                # Coarse ~35k-cell override preserving underbody 50mm gap, all 5 STL patches (30mm stilts) & .eMesh snapping
                 foamDictionary -entry addLayers -set false system/snappyHexMeshDict
                 foamDictionary -entry castellatedMeshControls.refinementRegions -set "{}" system/snappyHexMeshDict
-                sed -i "s/level [0-9]*;/level 4;/g" system/snappyHexMeshDict
-                sed -i "s/level ([0-9]* [0-9]*);/level (4 5);/g" system/snappyHexMeshDict
+                sed -E -i "s/(^|[[:space:]])level[[:space:]]+[0-9]+;/\1level 4;/g" system/snappyHexMeshDict
+                sed -E -i "s/(^|[[:space:]])level[[:space:]]+\([0-9]+[[:space:]]+[0-9]+\);/\1level (4 4);/g" system/snappyHexMeshDict
+                foamDictionary -entry castellatedMeshControls.refinementSurfaces.ahmed_body.regions.stilts.level -set "(4 5)" system/snappyHexMeshDict
 
                 if [ "$case_name" = "openfoam_rans" ]; then
                   foamDictionary -entry endTime -set 3 system/controlDict

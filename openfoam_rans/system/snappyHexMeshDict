@@ -180,8 +180,8 @@ addLayersControls
     }
     
     relativeSizes true;
-    expansionRatio 1.0;
-    firstLayerThickness 0.05;
+    expansionRatio 1.2;
+    finalLayerThickness 0.4;
     minThickness 0.05;
     nGrow 0;
     featureAngle 60;

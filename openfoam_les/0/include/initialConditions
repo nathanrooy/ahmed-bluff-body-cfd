@@ -10,6 +10,6 @@ flowVelocity         (40 0 0);
 pressure             0;
 turbulentKE          0.24;
 turbulentOmega       1.78;
-turbulentNuTilda     0.05;
+turbulentNuTilda     7.5e-05;   // nuTilda / nu = 5 (low-turbulence wind-tunnel freestream)
 
 // ************************************************************************* //

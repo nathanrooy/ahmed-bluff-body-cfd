@@ -27,7 +27,7 @@ streamLines
     fields          (p U k);
 
     // Steps particles can travel before being removed
-    lifeTime        10000;
+    lifeTime        2000;
 
     //- Specify either absolute length of steps (trackLength) or a number
     //  of subcycling steps per cell (nSubCycle)

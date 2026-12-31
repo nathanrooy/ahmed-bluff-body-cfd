@@ -24,12 +24,6 @@ boundaryField
     //- Set patchGroups for constraint patches
     #includeEtc "caseDicts/setConstraintTypes"
 
-    frontAndBack
-    {
-        type            calculated;
-        value           uniform 0;
-    }
-
     inlet
     {
         type            calculated;
@@ -44,22 +38,17 @@ boundaryField
 
     lowerWall
     {
-        type            nutkWallFunction;
-        value           uniform 0;
-    }
-
-    upperWall
-    {
-        type            calculated;
+        type            nutUSpaldingWallFunction;
         value           uniform 0;
     }
 
     "ahmed_body.*"
     {
-        type            nutkWallFunction;
+        type            nutUSpaldingWallFunction;
         value           uniform 0;
     }
-}
 
+    #include "include/frontBackUpperPatches"
+}
 
 // ************************************************************************* //

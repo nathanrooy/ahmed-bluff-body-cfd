@@ -22,15 +22,15 @@ startTime       0;
 
 stopAt          endTime;
 
-endTime         500;
+endTime         1500;
 
 deltaT          1;
 
 writeControl    timeStep;
 
-writeInterval   100;
+writeInterval   500;
 
-purgeWrite      0;
+purgeWrite      2;
 
 writeFormat     binary;
 

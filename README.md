@@ -22,6 +22,7 @@ All geometries in `geometry/` follow the **ERCOFTAC Classic Benchmark (Case 9.4 
 | Ground clearance (stilt height) | $c$ | $0.050\text{ m}$ | 4 cylindrical stilts, diameter $d_s = 0.030\text{ m}$, centers at $x = -0.842, -0.372\text{ m}$, $y = \pm 0.1635\text{ m}$ |
 | Rear slant length | $l_s$ | $0.222\text{ m}$ | Constant across slant angles ($\varphi = 25^\circ, 35^\circ$) |
 | Virtual wind-tunnel domain | — | $[-6, 14] \times [-4, 4] \times [0, 8]\text{ m}$ | $64\text{ m}^2$ cross-section ($0.175\%$ body frontal blockage) |
+| Domain boundary conditions | — | `noSlip` floor; `symmetryPlane` sides/roof | Stationary wind-tunnel floor (`lowerWall`), matching Ahmed (1984) & ERCOFTAC |
 | Freestream velocity | $U_\infty$ | $40\text{ m/s}$ | Kinematic viscosity $\nu = 1.5 \times 10^{-5}\text{ m}^2/\text{s}$ |
 | Reynolds number | $Re_L$ / $Re_H$ | $2.784 \times 10^6$ / $7.68 \times 10^5$ | Length-based ($U_\infty L / \nu$) and height-based ($U_\infty H / \nu$) |
 | **Reference frontal area** | $A_{\text{ref}}$ | **$0.112032\text{ m}^2$** | Body cross-section $W \times H$ (**stilts excluded**; see note below) |

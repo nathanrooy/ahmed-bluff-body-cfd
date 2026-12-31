@@ -26,7 +26,7 @@ streamLines
     fields          (p U);
 
     // Steps particles can travel before being removed
-    lifeTime        10000;
+    lifeTime        2000;
 
     // Number of steps per cell (estimate). Set to 1 to disable subcycling.
     nSubCycle 5;
@@ -41,8 +41,8 @@ streamLines
         axis        x;  // distance;
 
         // Note: tracks slightly offset so as not to be on a face
-        start       (-2.001 1e-7 0.0011);
-        end         (-2.001 1e-7 1.0011);
+        start       (-2.001 -0.05 0.0011);
+        end         (-2.001 -0.05 1.0011);
         nPoints     20;
     }
 }

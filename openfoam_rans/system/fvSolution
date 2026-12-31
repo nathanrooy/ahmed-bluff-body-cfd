@@ -29,6 +29,12 @@ solvers
         $p;
     }
 
+    PhiFinal
+    {
+        $p;
+        relTol          0;
+    }
+
     U
     {
         solver          smoothSolver;

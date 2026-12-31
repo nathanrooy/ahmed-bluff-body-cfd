@@ -37,8 +37,7 @@ boundaryField
 
     lowerWall
     {
-        type            fixedValue;
-        value           $internalField;
+        type            noSlip;
     }
 
     "ahmed_body.*"
