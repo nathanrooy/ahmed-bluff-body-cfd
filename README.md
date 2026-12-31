@@ -1,5 +1,6 @@
 # Ahmed Bluff Body CFD Validation
 
+[![CI](https://github.com/nathanrooy/ahmed-bluff-body-cfd/actions/workflows/ci.yml/badge.svg)](https://github.com/nathanrooy/ahmed-bluff-body-cfd/actions/workflows/ci.yml)
 [![OpenFOAM v2412](https://img.shields.io/badge/OpenFOAM-v2412%20(ESI)-007acc)](https://www.openfoam.com/news/main-news/openfoam-v2412)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 

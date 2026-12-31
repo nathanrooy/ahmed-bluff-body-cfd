@@ -1,11 +1,14 @@
 #!/bin/sh
-cd ${0%/*} || exit 1    # Run from this directory
+cd "${0%/*}" || exit 1    # Run from this directory
 
 # Source tutorial run functions
-. $WM_PROJECT_DIR/bin/tools/RunFunctions
+# shellcheck disable=SC1091
+. "$WM_PROJECT_DIR/bin/tools/RunFunctions"
 
-# stage geometry (default: 25deg; override with e.g. ANGLE=35 ./Allrun)
+# Optional overrides: ANGLE=35 NPROCS=16 RECONSTRUCT=false ./Allrun
 ANGLE=${ANGLE:-25}
+RECONSTRUCT=${RECONSTRUCT:-true}
+
 GEOM_SRC="../geometry/ahmed_${ANGLE}deg_m.stl"
 if [ ! -f "$GEOM_SRC" ]; then
     echo "Error: geometry file '$GEOM_SRC' not found." >&2
@@ -14,19 +17,28 @@ fi
 mkdir -p constant/triSurface
 cp "$GEOM_SRC" constant/triSurface/ahmed_body.stl
 
+if [ -n "${NPROCS:-}" ]; then
+    foamDictionary -entry numberOfSubdomains -set "$NPROCS" system/decomposeParDict
+fi
+
 # mesh
 runApplication surfaceFeatureExtract
 runApplication blockMesh
 runApplication decomposePar -copyZero
 runParallel snappyHexMesh -overwrite
 
+rm -f processor*/0/*Level* 0/*Level*
+
 # solve
 runParallel patchSummary
-runParallel potentialFoam
-runParallel simpleFoam
+runParallel renumberMesh -overwrite
+runParallel potentialFoam -initialiseUBCs -noFunctionObjects
+runParallel "$(getApplication)"
 
-# munge
-runApplication reconstructParMesh -constant
-runApplication reconstructPar -latestTime
+# optional reconstruction (set RECONSTRUCT=false on large cloud nodes to save single-core time)
+if [ "$RECONSTRUCT" = "true" ]; then
+    runApplication reconstructParMesh -constant
+    runApplication reconstructPar -latestTime
+fi
 
 #------------------------------------------------------------------------------

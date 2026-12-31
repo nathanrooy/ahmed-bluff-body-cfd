@@ -18,17 +18,17 @@ ahmed_body.stl
 {
     extractionMethod    extractFromSurface;
 
-    // Mark edges whose adjacent surface normals are at an angle < includedAngle.
-    // Set to 165 deg so sharp features down to 15 deg slants (25 deg -> 155 deg,
-    // 35 deg -> 145 deg) are captured while smooth curved facets (>= 174 deg) are ignored.
-    includedAngle       165;
+    extractFromSurfaceCoeffs
+    {
+        // Mark edges whose adjacent surface normals are at an angle < includedAngle.
+        // Set to 165 deg so sharp features down to 15 deg slants (25 deg -> 155 deg,
+        // 35 deg -> 145 deg) are captured while smooth curved facets (>= 174 deg) are ignored.
+        includedAngle   165;
+    }
 
     subsetFeatures
     {
-        // Keep nonManifold edges (edges with >2 connected faces)
         nonManifoldEdges    no;
-
-        // Keep open edges (edges with 1 connected face)
         openEdges           yes;
     }
 

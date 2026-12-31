@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  verify-geometry-and-lint:
+    name: Geometry, CAD Generator & Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate STL topology, OpenFOAM dictionaries, and script permissions
+        run: python3 tests/verify_repo.py
+
+      - name: ShellCheck OpenFOAM run scripts
+        run: shellcheck openfoam_rans/Allrun openfoam_rans/Allclean openfoam_les/Allrun openfoam_les/Allclean
+
+      - name: Test parametric Gmsh CAD generator (STL + STEP)
+        run: |
+          python3 -m pip install --quiet gmsh
+          python3 geometry/generate_geometry.py \
+            --slant-angle 25 --stilts true --format step \
+            --output /tmp/ahmed_25.step
+          python3 geometry/generate_geometry.py \
+            --slant-angle 30 --stilts false --format stl \
+            --mesh-size-min 0.004 --mesh-size-max 0.025 --curvature-elements 72 \
+            --output /tmp/ahmed_30_nostilts.stl
+          test -s /tmp/ahmed_25.step
+          test -s /tmp/ahmed_30_nostilts.stl
+
+  openfoam-v2412-smoke-test:
+    name: OpenFOAM v2412 End-to-End Smoke Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Execute RANS (25 & 35 deg) and LES/DDES (25 deg) inside opencfd/openfoam-run:2412
+        run: |
+          docker run --rm \
+            -e OMPI_ALLOW_RUN_AS_ROOT=1 \
+            -e OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1 \
+            -v "$PWD":/repo:ro \
+            opencfd/openfoam-run:2412 \
+            bash -c '
+              for rc in /usr/lib/openfoam/openfoam2412/etc/bashrc /openfoam/bashrc; do
+                if [ -f "$rc" ]; then . "$rc" || true; break; fi
+              done
+              set -euo pipefail
+              trap '\''for f in log.*; do [ -f "$f" ] && echo "=== $f ===" && tail -n 60 "$f"; done'\'' ERR
+
+              run_smoke_case() {
+                local case_name="$1"
+                local angle="$2"
+                echo "=== Smoke testing ${case_name} (ANGLE=${angle}) ==="
+                rm -rf /tmp/work && mkdir -p /tmp/work
+                cp -r /repo/geometry "/tmp/work/geometry"
+                cp -r "/repo/${case_name}" "/tmp/work/${case_name}"
+                cd "/tmp/work/${case_name}"
+
+                # Coarse ~10k-cell override preserving all 5 STL patches (including 30mm stilts) & .eMesh snapping
+                foamDictionary -entry addLayers -set false system/snappyHexMeshDict
+                foamDictionary -entry castellatedMeshControls.refinementRegions -set "{}" system/snappyHexMeshDict
+                sed -i "s/level [0-9]*;/level 4;/g" system/snappyHexMeshDict
+                sed -i "s/level ([0-9]* [0-9]*);/level (4 5);/g" system/snappyHexMeshDict
+
+                if [ "$case_name" = "openfoam_rans" ]; then
+                  foamDictionary -entry endTime -set 3 system/controlDict
+                  foamDictionary -entry writeInterval -set 3 system/controlDict
+                else
+                  foamDictionary -entry deltaT -set 1e-6 system/controlDict
+                  foamDictionary -entry endTime -set 3e-6 system/controlDict
+                  foamDictionary -entry writeInterval -set 3 system/controlDict
+                fi
+
+                NPROCS=2 ANGLE="$angle" RECONSTRUCT=true ./Allrun
+                checkMesh -latestTime
+
+                coeff_file=$(find postProcessing/forceCoeffs1 -name "coefficient*.dat" -o -name "forceCoeffs.dat" | head -n 1)
+                if [ -z "$coeff_file" ] || [ ! -s "$coeff_file" ]; then
+                  echo "Error: forceCoeffs1 output file missing for ${case_name}" >&2
+                  exit 1
+                fi
+                tail -n 3 "$coeff_file"
+                if grep -qiE "nan|inf" "$coeff_file"; then
+                  echo "Error: NaN/Inf detected in $coeff_file" >&2
+                  exit 1
+                fi
+
+                ./Allclean
+              }
+
+              run_smoke_case openfoam_rans 25
+              run_smoke_case openfoam_rans 35
+              run_smoke_case openfoam_les 25
+            '

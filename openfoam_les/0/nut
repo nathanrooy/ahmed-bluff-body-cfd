@@ -1,9 +1,9 @@
 /*--------------------------------*- C++ -*----------------------------------*\
-  =========                 |
-  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     | Website:  https://openfoam.org
-    \\  /    A nd           | Version:  7
-     \\/     M anipulation  |
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
 \*---------------------------------------------------------------------------*/
 FoamFile
 {
@@ -21,41 +21,34 @@ internalField   uniform 0;
 
 boundaryField
 {
-    "(front|back)"
-    {
-        type            symmetryPlane;
-        value           uniform 0;
-    }
+    //- Set patchGroups for constraint patches
+    #includeEtc "caseDicts/setConstraintTypes"
+
     inlet
     {
         type            calculated;
         value           uniform 0;
     }
+
     outlet
     {
         type            calculated;
         value           uniform 0;
     }
+
     lowerWall
     {
         type            nutUSpaldingWallFunction;
         value           uniform 0;
     }
-    upperWall
-    {
-        type            symmetryPlane;
-        value           uniform 0;
-    }
+
     "ahmed_body.*"
     {
         type            nutUSpaldingWallFunction;
         value           uniform 0;
     }
-    "proc.*"
-    {
-        type            processor;
-    }
-}
 
+    #include "include/frontBackUpperPatches"
+}
 
 // ************************************************************************* //
