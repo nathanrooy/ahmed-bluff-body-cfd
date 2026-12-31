@@ -1,9 +1,9 @@
 /*--------------------------------*- C++ -*----------------------------------*\
-  =========                 |
-  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     | Website:  https://openfoam.org
-    \\  /    A nd           | Version:  7
-     \\/     M anipulation  |
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
 \*---------------------------------------------------------------------------*/
 FoamFile
 {
@@ -14,11 +14,20 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// Include defaults parameters from master dictionary
-#includeEtc "caseDicts/mesh/generation/meshQualityDict"
+maxNonOrtho         65;
+maxBoundarySkewness 20;
+maxInternalSkewness 4;
+maxConcave          80;
+minVol              1e-13;
+minTetQuality       1e-30;
+minArea             -1;
+minTwist            0.02;
+minDeterminant      0.001;
+minFaceWeight       0.02;
+minVolRatio         0.01;
+minTriangleTwist    -1;
 
-//- minFaceWeight (0 -> 0.5)
-minFaceWeight 0.02;
-
+nSmoothScale        4;
+errorReduction      0.75;
 
 // ************************************************************************* //

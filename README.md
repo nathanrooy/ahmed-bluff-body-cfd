@@ -39,6 +39,38 @@ cd openfoam_rans
 ANGLE=35 ./Allrun   # runs 35-degree slant angle
 ```
 
+#### Parametric CAD & Geometry Generation (`STL` or `STEP`)
+All STLs in `geometry/` are derived deterministically from [geometry/generate_geometry.py](geometry/generate_geometry.py) via [GMSH](https://gmsh.info/) (`pip install gmsh`). Every parameter is explicitly required (no defaults):
+
+| Argument | Type / Allowed Values | Required | Description |
+| :--- | :--- | :---: | :--- |
+| `--slant-angle` | `float` (`0.0` to `85.0`) | Yes | Rear decklid slant angle $\varphi$ in degrees (e.g., `25`, `35`, `0`). |
+| `--stilts` | `bool` (`true` \| `false`) | Yes | Boolean toggle to include (`true`) or omit (`false`) the four cylindrical mounting stilts. |
+| `--format` | `str` (`stl` \| `step`) | Yes | `stl` for a curvature-adapted 5-region surface mesh (`nose`, `box`, `slant`, `rear_base`, `stilts`), or `step` for an analytical NURBS B-Rep CAD solid. |
+| `--mesh-size-min` | `float` ($> 0$, meters) | For `stl` only | Minimum surface triangle edge length on curved nose fillets and stilts (omit when `--format step`). |
+| `--mesh-size-max` | `float` ($\ge \text{min}$, meters) | For `stl` only | Maximum surface triangle edge length on flat planar walls (omit when `--format step`). |
+| `--curvature-elements` | `int` ($\ge 12$) | For `stl` only | Target surface elements per $2\pi$ radians ($360^\circ$) of curvature, e.g. `144` $= 2.5^\circ$ resolution (omit when `--format step`). |
+| `--output` | `path` | Yes | Destination output file path. |
+
+```bash
+# Generate a 5-region watertight STL surface mesh:
+python3 geometry/generate_geometry.py \
+    --slant-angle 25 \
+    --stilts true \
+    --format stl \
+    --mesh-size-min 0.0015 \
+    --mesh-size-max 0.015 \
+    --curvature-elements 144 \
+    --output geometry/ahmed_25deg_m.stl
+
+# Generate a STEP file:
+python3 geometry/generate_geometry.py \
+    --slant-angle 25 \
+    --stilts true \
+    --format step \
+    --output geometry/ahmed_25deg.step
+```
+
 ### Current results
 
 | case_id | case directory | decklid angle | solver | turbulence model | c<sub>d</sub> | c<sub>d</sub> error | c<sub>l</sub> | c<sub>l</sub> error |
@@ -105,10 +137,11 @@ ANGLE=35 ./Allrun   # runs 35-degree slant angle
   </tr>
   <tr>
     <td>exp</td>
-    <th rowspan="4">35</td>
+    <th rowspan="4">35</th>
     <td>0.279</td>
     <td>0.004</td>
     <td>---</td>
+  </tr>
   <tr>
     <th rowspan="3">cfd</th>
     <td>0.313</td>

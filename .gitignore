@@ -27,9 +27,11 @@ openfoam_*/[1-9]*/
 openfoam_*/0.[0-9]*/
 openfoam_*/[0-9]*e-*/
 
-# CAD backup files (FreeCAD)
+# CAD backup & on-demand STEP exports
 *.FCStd1
 *.FCBak
+geometry/*.step
+geometry/*.stp
 
 # Python
 __pycache__/
