@@ -47,6 +47,7 @@ runTimeModifiable true;
 functions
 {
     #include "fieldAverage"
+    #include "yPlus"
     #include "cuttingPlane"
     #include "streamLines"
     #include "forceCoeffs"

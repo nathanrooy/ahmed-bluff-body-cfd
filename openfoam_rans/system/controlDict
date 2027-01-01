@@ -46,6 +46,7 @@ runTimeModifiable true;
 
 functions
 {
+    #include "yPlus"
     #include "streamLines"
     #include "cuttingPlane"
     #include "forceCoeffs"

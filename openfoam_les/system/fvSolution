@@ -46,7 +46,7 @@ solvers
         relTol          0;
     }
 
-    "(U|k|B|nuTilda)"
+    "(U|nuTilda)(Final)?"
     {
         solver          smoothSolver;
         smoother        symGaussSeidel;
@@ -68,8 +68,10 @@ potentialFlow
 
 relaxationFactors
 {
-    "U.*"               1;
-    "nuTilda.*"         1;
+    equations
+    {
+        ".*"            1;
+    }
 }
 
 

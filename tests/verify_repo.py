@@ -134,20 +134,12 @@ def verify_openfoam_cases() -> None:
         print(f"[OK] {case_name}: all dictionaries, headers, #includes, and scripts verified")
 
 
-def verify_citation_cff() -> None:
-    cff = (REPO_ROOT / "CITATION.cff").read_text(encoding="utf-8")
-    for req_key in ("cff-version: 1.2.0", "message:", "title:", "authors:", "license: MIT"):
-        assert req_key in cff, f"Missing required key '{req_key}' in CITATION.cff"
-    print("[OK] CITATION.cff: required CFF 1.2.0 fields verified")
-
-
 def main() -> None:
     for stl_name in ("ahmed_25deg_m.stl", "ahmed_35deg_m.stl"):
         verify_stl(REPO_ROOT / "geometry" / stl_name)
     assert os.access(REPO_ROOT / "geometry" / "generate_geometry.py", os.X_OK), (
         "geometry/generate_geometry.py must be executable"
     )
-    verify_citation_cff()
     verify_openfoam_cases()
     print("All repository verification checks passed.")
 

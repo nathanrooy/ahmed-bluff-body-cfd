@@ -8,7 +8,7 @@
 
 flowVelocity         (40 0 0);
 pressure             0;
-turbulentKE          0.24;
-turbulentOmega       1.78;
+turbulentKE          0.015;     // I_inf = 0.25% at U_inf = 40 m/s (ERCOFTAC Case 9.4 wind tunnel)
+turbulentOmega       100;       // nu_t / nu = 10 (low-turbulence freestream; Menter kOmegaSST)
 
 // ************************************************************************* //
