@@ -1,0 +1,12 @@
+slant_angle_deg,flow_regime,cd_total,cd_forebody_pressure,cd_slant_pressure,cd_base_pressure,cd_friction,has_pressure_taps
+0.0,attached,0.250,0.015,0.000,0.181,0.054,false
+5.0,attached,0.234,0.016,0.011,0.158,0.049,true
+10.0,attached,0.231,0.017,0.026,0.135,0.053,false
+12.5,attached,0.230,0.017,0.038,0.122,0.053,true
+15.0,attached,0.235,0.017,0.051,0.113,0.054,false
+20.0,attached,0.253,0.018,0.091,0.090,0.054,false
+25.0,attached,0.285,0.020,0.141,0.070,0.054,false
+30.0,high_drag_vortex,0.378,0.018,0.215,0.088,0.057,true
+30.0,low_drag_separated,0.260,0.015,0.090,0.101,0.054,true
+35.0,low_drag_separated,0.258,0.014,0.096,0.091,0.057,false
+40.0,low_drag_separated,0.256,,,,,false

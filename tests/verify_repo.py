@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import csv
 import math
 import os
 import re
@@ -193,12 +194,102 @@ def verify_openfoam_cases() -> None:
         print(f"[OK] {case_name}: all case overrides, merged #includes, and scripts verified")
 
 
+def verify_validation_data() -> None:
+    val_dir = REPO_ROOT / "validation_data"
+    assert (val_dir / "README.md").is_file(), "Missing validation_data/README.md"
+
+    # 1. Verify Ahmed (1984) component drag conservation
+    with (val_dir / "ahmed_1984_drag_breakdown.csv").open("r", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 11, f"Expected 11 rows in ahmed_1984_drag_breakdown.csv, got {len(rows)}"
+    for r in rows:
+        total = float(r["cd_total"])
+        if r["cd_slant_pressure"]:
+            comp_sum = (
+                float(r["cd_forebody_pressure"])
+                + float(r["cd_slant_pressure"])
+                + float(r["cd_base_pressure"])
+                + float(r["cd_friction"])
+            )
+            assert abs(comp_sum - total) < 1e-6, f"Component drag sum mismatch at {r['slant_angle_deg']} deg"
+
+    # 2. Verify force_benchmarks.csv schema & finite values
+    with (val_dir / "force_benchmarks.csv").open("r", encoding="utf-8") as f:
+        b_rows = list(csv.DictReader(f))
+    assert len(b_rows) >= 20, "force_benchmarks.csv unexpectedly short"
+    for r in b_rows:
+        assert r["type"] in ("exp", "cfd")
+        assert math.isfinite(float(r["cd"])) and float(r["cd"]) > 0.0
+        if r["cl"]:
+            assert math.isfinite(float(r["cl"]))
+
+    # 3. Verify ERCOFTAC Case 082 CSVs (SI meters, rear-base origin, surface Cp alignment)
+    erco_dir = val_dir / "ercoftac_case082"
+    expected_erco = (
+        "symmetry_whole_25deg.csv",
+        "symmetry_whole_35deg.csv",
+        "slant_planes_xz_25deg.csv",
+        "slant_planes_xz_35deg.csv",
+        "wake_planes_yz_25deg.csv",
+        "wake_planes_yz_35deg.csv",
+        "slant_bl_symmetry_25deg.csv",
+        "slant_bl_symmetry_35deg.csv",
+        "surface_cp_25deg.csv",
+        "surface_cp_35deg.csv",
+        "inlet_profiles.csv",
+        "body_bl_hotwire_25deg.csv",
+    )
+    total_pts = 0
+    for fname in expected_erco:
+        fpath = erco_dir / fname
+        assert fpath.is_file(), f"Missing ERCOFTAC dataset: {fpath}"
+        with fpath.open("r", encoding="utf-8") as f:
+            erows = list(csv.DictReader(f))
+        assert erows, f"Empty ERCOFTAC CSV: {fpath}"
+        total_pts += len(erows)
+        for r in erows:
+            xm, ym, zm = float(r["x_m"]), float(r["y_m"]), float(r["z_m"])
+            assert -1.50 <= xm <= 0.70, f"Out-of-range x_m={xm} in {fname}"
+            assert -0.95 <= ym <= 0.95, f"Out-of-range y_m={ym} in {fname}"
+            assert 0.00 <= zm <= 1.40, f"Out-of-range z_m={zm} in {fname}"
+
+    # Verify inlet profile was shifted to rear-base frame (x = -1.444 m, not -0.400 m)
+    with (erco_dir / "inlet_profiles.csv").open("r", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            assert abs(float(r["x_m"]) - (-1.444)) < 1e-5, "inlet_profiles.csv not in rear-base frame"
+
+    # Verify all 890 experimental surface Cp taps lie directly on the analytical CAD body faces
+    for ang_deg in (25, 35):
+        phi = math.radians(ang_deg)
+        dx_s = 0.222 * math.cos(phi)
+        with (erco_dir / f"surface_cp_{ang_deg}deg.csv").open("r", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                xm, ym, zm, reg = float(r["x_m"]), float(r["y_m"]), float(r["z_m"]), r["surface_region"]
+                if reg == "rear_base":
+                    assert abs(xm) < 1e-4
+                elif reg == "roof":
+                    assert abs(zm - 0.338) < 1e-4
+                elif reg == "underbody":
+                    assert abs(zm - 0.050) < 1e-4
+                elif reg == "side":
+                    assert abs(abs(ym) - 0.1945) < 1e-4
+                elif reg == "slant":
+                    z_cad = 0.338 - (xm + dx_s) * math.tan(phi)
+                    assert abs(zm - z_cad) < 1e-3, (
+                        f"{ang_deg} deg Cp tap ({xm}, {zm}) deviates from CAD slant z={z_cad:.4f}"
+                    )
+                else:
+                    raise AssertionError(f"Unknown surface_region '{reg}'")
+    print(f"[OK] validation_data: Ahmed (1984), force benchmarks, and {total_pts} ERCOFTAC points verified")
+
+
 def main() -> None:
     for stl_name in ("ahmed_25deg_m.stl", "ahmed_35deg_m.stl"):
         verify_stl(REPO_ROOT / "geometry" / stl_name)
     assert os.access(REPO_ROOT / "geometry" / "generate_geometry.py", os.X_OK), (
         "geometry/generate_geometry.py must be executable"
     )
+    verify_validation_data()
     verify_openfoam_cases()
     print("All repository verification checks passed.")
 
