@@ -66,13 +66,13 @@ castellatedMeshControls
     // Explicit feature edge refinement
     features
     (
-      {
+        {
             file "ahmed_body.eMesh";
             level 8;
         }
     );
 
-	// Surface based refinement
+    // Surface based refinement
     refinementSurfaces
     {
         ahmed_body
@@ -114,14 +114,14 @@ castellatedMeshControls
         }
     }
 
-	// Region-wise refinement
+    // Region-wise refinement
     refinementRegions
     {
-		ahmed_body
-		{
-			mode distance;
-			levels ((0.025 8) (0.1 7));
-		}
+        ahmed_body
+        {
+            mode distance;
+            levels ((0.025 8) (0.1 7));
+        }
 
         refinementBox_1
         {

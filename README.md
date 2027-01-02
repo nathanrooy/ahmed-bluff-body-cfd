@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The purpose of this repo is to serve as a starting point for further automotive/motorsport CFD or as a resource for CFD code validation. The Ahmed bluff body geometry is included so anyone can use it in their simulations. If you would like to add a validation case, please open a pull request and I'll add it! Thanks!
-<center><p><img src="docs/ahmed.gif"></p></center>
+<p align="center"><img src="docs/ahmed.gif" alt="Ahmed bluff body CFD streamlines"></p>
 
 ### Geometry, Coordinate System & Normalization Conventions
 
@@ -34,15 +34,17 @@ All geometries in `geometry/` follow the **ERCOFTAC Classic Benchmark (Case 9.4 
 > When comparing against external CFD studies that include untared stilt forces and/or normalize by the combined body + front-stilt optical silhouette ($0.112032 + 2 \times 0.030 \times 0.050 = 0.115032\text{ m}^2$), note that the denominator alone shifts $C_d$ and $C_l$ by **$2.68\%$** ($0.115032 / 0.112032 = 1.02678$), while physical stilt drag accounts for $\Delta C_d \approx 0.015\text{–}0.020$.
 
 #### Running a Case
-Each OpenFOAM case stages the requested slant-angle STL from `geometry/` automatically (default `ANGLE=25`):
+Each OpenFOAM case stages the requested slant-angle STL from `geometry/` automatically (default `ANGLE=25`, `6` MPI subdomains):
 ```bash
 cd openfoam_rans
-./Allrun            # runs 25-degree slant angle
-ANGLE=35 ./Allrun   # runs 35-degree slant angle
+./Allrun                              # runs 25-degree slant angle (default 6 MPI ranks)
+NPROCS=16 ANGLE=35 ./Allrun           # runs 35-degree slant angle on 16 cores
+NPROCS=64 RECONSTRUCT=false ./Allrun  # skips single-core reconstructPar on HPC/cloud nodes
+./Allclean                            # removes generated meshes, logs, and outputs
 ```
 
 #### Parametric CAD & Geometry Generation (`STL` or `STEP`)
-All STLs in `geometry/` are derived deterministically from [geometry/generate_geometry.py](geometry/generate_geometry.py) via [GMSH](https://gmsh.info/) (`pip install gmsh`). Every parameter is explicitly required (no defaults):
+All STLs in `geometry/` are derived deterministically from [geometry/generate_geometry.py](geometry/generate_geometry.py) via [Gmsh](https://gmsh.info/) (`pip install gmsh`). Every parameter is explicitly required (no defaults):
 
 | Argument | Type / Allowed Values | Required | Description |
 | :--- | :--- | :---: | :--- |
@@ -83,7 +85,8 @@ python3 geometry/generate_geometry.py \
 | 2-B | openfoam_les | 35 | pisoFoam | LES - SpalartAllmarasDDES | | | | |
 * c_d and c_l values are calculated by averaging the last 50 time steps for rans case
 
-<b>Mesh properties by case </b>
+#### Mesh properties by case
+
 | case_id | cell count | y+ min | y+ max | y+ mean |  snappyHexMeshDict |
 | --- | --- | --- | --- | --- | --- |
 | 1-A | 8,250,693 | 0.313 | 340.130 | 13.244 | snappyHexMeshDict_1A |

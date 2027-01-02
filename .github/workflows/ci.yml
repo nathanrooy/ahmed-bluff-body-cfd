@@ -76,7 +76,7 @@ jobs:
                 foamDictionary -entry addLayers -set false system/snappyHexMeshDict
                 foamDictionary -entry castellatedMeshControls.refinementRegions -set "{}" system/snappyHexMeshDict
                 sed -E -i "s/(^|[[:space:]])level[[:space:]]+[0-9]+;/\1level 4;/g" system/snappyHexMeshDict
-                sed -E -i "s/(^|[[:space:]])level[[:space:]]+\([0-9]+[[:space:]]+[0-9]+\);/\1level (4 4);/g" system/snappyHexMeshDict
+                sed -E -i "s/(^|[[:space:]])level[[:space:]]+\([[:space:]]*[0-9]+[[:space:]]+[0-9]+[[:space:]]*\);/\1level (4 4);/g" system/snappyHexMeshDict
                 foamDictionary -entry castellatedMeshControls.refinementSurfaces.ahmed_body.regions.stilts.level -set "(4 5)" system/snappyHexMeshDict
 
                 if [ "$case_name" = "openfoam_rans" ]; then

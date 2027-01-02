@@ -36,11 +36,11 @@ forceCoeffs1
 }
 
 // Component-level breakdown (Ahmed et al., 1984) & isolated stilt tare tracking.
-// Quoted wordRe patterns / patchGroups gracefully allow 0-deg (no slant) or no-stilt variants.
-forceCoeffs_nose   { $forceCoeffs1; log no; patches ("ahmed_body_nose"); }
-forceCoeffs_box    { $forceCoeffs1; log no; patches ("ahmed_body_box"); }
-forceCoeffs_slant  { $forceCoeffs1; log no; patches ("ahmed_body_slant"); }
-forceCoeffs_base   { $forceCoeffs1; log no; patches ("ahmed_body_rear_base"); }
-forceCoeffs_stilts { $forceCoeffs1; log no; patches (ahmed_stiltsGroup); }
+// Explicit wordRe regex patterns gracefully allow 0-deg (no slant) or no-stilt variants.
+forceCoeffs_nose   { $forceCoeffs1; log no; patches ("ahmed_body_nose.*"); }
+forceCoeffs_box    { $forceCoeffs1; log no; patches ("ahmed_body_box.*"); }
+forceCoeffs_slant  { $forceCoeffs1; log no; patches ("ahmed_body_slant.*"); }
+forceCoeffs_base   { $forceCoeffs1; log no; patches ("ahmed_body_rear_base.*"); }
+forceCoeffs_stilts { $forceCoeffs1; log no; patches ("ahmed_body_stilts.*"); }
 
 // ************************************************************************* //
