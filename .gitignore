@@ -27,6 +27,24 @@ openfoam_*/[1-9]*/
 openfoam_*/0.[0-9]*/
 openfoam_*/[0-9]*e-*/
 
+# Staged common OpenFOAM files inside case directories (source of truth: openfoam_common/)
+**/.staged_from_common
+openfoam_*/0/U
+openfoam_*/0/p
+openfoam_*/0/nut
+openfoam_*/0/include/fixedInlet
+openfoam_*/0/include/frontBackUpperPatches
+openfoam_*/constant/transportProperties
+openfoam_*/system/blockMeshDict
+openfoam_*/system/cuttingPlane
+openfoam_*/system/decomposeParDict
+openfoam_*/system/forceCoeffs
+openfoam_*/system/meshQualityDict
+openfoam_*/system/streamLines
+openfoam_*/system/surfaceFeatureExtractDict
+openfoam_*/system/yPlus
+!openfoam_common/**
+
 # CAD backup & on-demand STEP exports
 *.FCStd1
 *.FCBak

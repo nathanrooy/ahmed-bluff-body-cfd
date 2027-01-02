@@ -6,6 +6,7 @@ from __future__ import annotations
 import math
 import os
 import re
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -104,34 +105,92 @@ def verify_stl(stl_path: Path) -> None:
     print(f"[OK] {stl_path.name}: {tri_count} watertight triangles, vol={signed_vol:.6f} m^3, ERCOFTAC bounds & Aref verified")
 
 
+def _strip_comments(text: str) -> str:
+    clean = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+    return re.sub(r"//.*", "", clean)
+
+
+def _check_dict_syntax(path: Path) -> str:
+    text = path.read_text(encoding="utf-8")
+    assert "Version:  7" not in text and "openfoam.org" not in text, (
+        f"Stale OpenFOAM v7 / openfoam.org header in {path}"
+    )
+    assert '"proc.*"' not in text, f"Legacy broken 'proc.*' entry found in {path}"
+    clean = _strip_comments(text)
+    assert clean.count("{") == clean.count("}"), f"Unbalanced '{{}}' in {path}"
+    assert clean.count("(") == clean.count(")"), f"Unbalanced '()' in {path}"
+    for inc_etc in re.findall(r'#includeEtc\s+"([^"]+)"', clean):
+        assert inc_etc == "caseDicts/setConstraintTypes", (
+            f"Unexpected #includeEtc '{inc_etc}' in {path}"
+        )
+    return clean
+
+
 def verify_openfoam_cases() -> None:
+    common_dir = REPO_ROOT / "openfoam_common"
+    assert common_dir.is_dir(), "Missing openfoam_common directory"
+    for script_name in ("Allrun", "Allclean"):
+        sp = common_dir / script_name
+        assert sp.is_file() and os.access(sp, os.X_OK), f"{sp} missing or not executable (+x)"
+
+    common_files: dict[Path, Path] = {}
+    for path in sorted(common_dir.rglob("*")):
+        if path.is_dir() or path.name in ("Allrun", "Allclean"):
+            continue
+        _check_dict_syntax(path)
+        rel = path.relative_to(common_dir)
+        common_files[rel] = path
+        chk = subprocess.run(
+            ["git", "check-ignore", "--no-index", "-q", f"openfoam_case_probe/{rel}"],
+            cwd=REPO_ROOT,
+        )
+        assert chk.returncode == 0, f"Staged path 'openfoam_*/{rel}' missing from .gitignore"
+    print(f"[OK] openfoam_common: {len(common_files)} shared dictionaries, scripts & .gitignore rules verified")
+
+    required_merged = (
+        Path("0/U"),
+        Path("0/p"),
+        Path("0/nut"),
+        Path("0/include/initialConditions"),
+        Path("constant/transportProperties"),
+        Path("constant/turbulenceProperties"),
+        Path("system/blockMeshDict"),
+        Path("system/controlDict"),
+        Path("system/decomposeParDict"),
+        Path("system/fvSchemes"),
+        Path("system/fvSolution"),
+        Path("system/snappyHexMeshDict"),
+    )
+
     for case_name in ("openfoam_rans", "openfoam_les"):
         case_dir = REPO_ROOT / case_name
-        assert (case_dir / "0" / "U").is_file(), f"Missing 0/U in {case_name}"
         for script_name in ("Allrun", "Allclean"):
             sp = case_dir / script_name
             assert sp.is_file() and os.access(sp, os.X_OK), f"{sp} missing or not executable (+x)"
 
+        merged: dict[Path, Path] = dict(common_files)
         for path in sorted(case_dir.rglob("*")):
             if path.is_dir() or path.name in ("Allrun", "Allclean"):
                 continue
-            text = path.read_text(encoding="utf-8")
-            assert "Version:  7" not in text and "openfoam.org" not in text, (
-                f"Stale OpenFOAM v7 / openfoam.org header in {path}"
-            )
-            assert '"proc.*"' not in text, f"Legacy broken 'proc.*' entry found in {path}"
-            clean = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
-            clean = re.sub(r"//.*", "", clean)
-            assert clean.count("{") == clean.count("}"), f"Unbalanced '{{}}' in {path}"
-            assert clean.count("(") == clean.count(")"), f"Unbalanced '()' in {path}"
-            for inc in re.findall(r'#include\s+"([^"]+)"', clean):
-                target = path.parent / inc
-                assert target.is_file(), f"Broken #include '{inc}' in {path}"
-            for inc_etc in re.findall(r'#includeEtc\s+"([^"]+)"', clean):
-                assert inc_etc == "caseDicts/setConstraintTypes", (
-                    f"Unexpected #includeEtc '{inc_etc}' in {path}"
+            rel = path.relative_to(case_dir)
+            if rel in common_files:
+                assert path.read_bytes() != common_files[rel].read_bytes(), (
+                    f"Redundant duplicate of openfoam_common/{rel} found in {case_name}/{rel}"
                 )
-        print(f"[OK] {case_name}: all dictionaries, headers, #includes, and scripts verified")
+            _check_dict_syntax(path)
+            merged[rel] = path
+
+        for req in required_merged:
+            assert req in merged, f"Missing required dictionary '{req}' in merged {case_name}"
+
+        for rel, src_path in merged.items():
+            clean = _strip_comments(src_path.read_text(encoding="utf-8"))
+            for inc in re.findall(r'#include\s+"([^"]+)"', clean):
+                inc_rel = Path(os.path.normpath(rel.parent / inc))
+                assert inc_rel in merged, (
+                    f"Broken #include '{inc}' in {src_path} (resolved '{inc_rel}' missing in {case_name})"
+                )
+        print(f"[OK] {case_name}: all case overrides, merged #includes, and scripts verified")
 
 
 def main() -> None:

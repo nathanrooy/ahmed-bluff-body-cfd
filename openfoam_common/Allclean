@@ -1,0 +1,21 @@
+#!/bin/sh
+if [ ! -f system/controlDict ]; then
+    echo "Error: Run ./Allclean from a case directory (e.g. openfoam_rans or openfoam_les)." >&2
+    exit 1
+fi
+
+# Source tutorial clean functions
+# shellcheck disable=SC1091
+. "$WM_PROJECT_DIR/bin/tools/CleanFunctions"
+
+cleanCase
+rm -rf constant/triSurface constant/extendedFeatureEdgeMesh
+
+if [ -f .staged_from_common ]; then
+    while IFS= read -r rel; do
+        [ -n "$rel" ] && rm -f "$rel"
+    done < .staged_from_common
+    rm -f .staged_from_common
+fi
+
+#------------------------------------------------------------------------------

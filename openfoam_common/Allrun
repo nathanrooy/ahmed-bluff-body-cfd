@@ -1,0 +1,74 @@
+#!/bin/sh
+if [ ! -f system/controlDict ]; then
+    echo "Error: Run ./Allrun from a case directory (e.g. openfoam_rans or openfoam_les)." >&2
+    exit 1
+fi
+
+# Source tutorial run functions
+# shellcheck disable=SC1091
+. "$WM_PROJECT_DIR/bin/tools/RunFunctions"
+
+COMMON_DIR="${0%/*}"
+MANIFEST=".staged_from_common"
+
+# Optional overrides: ANGLE=35 NPROCS=16 RECONSTRUCT=false ./Allrun
+ANGLE=${ANGLE:-25}
+RECONSTRUCT=${RECONSTRUCT:-true}
+
+GEOM_SRC="../geometry/ahmed_${ANGLE}deg_m.stl"
+if [ ! -f "$GEOM_SRC" ]; then
+    echo "Error: geometry file '$GEOM_SRC' not found." >&2
+    exit 1
+fi
+
+# Stage shared dictionaries/fields from openfoam_common unless overridden by the case
+touch "$MANIFEST"
+for section in 0 constant system; do
+    if [ -d "$COMMON_DIR/$section" ]; then
+        find "$COMMON_DIR/$section" -type f | sort | while IFS= read -r src; do
+            rel="${src#"$COMMON_DIR"/}"
+            if [ ! -e "$rel" ] || grep -Fxq "$rel" "$MANIFEST"; then
+                mkdir -p "${rel%/*}"
+                cp "$src" "$rel" || exit 1
+                if ! grep -Fxq "$rel" "$MANIFEST"; then
+                    printf '%s\n' "$rel" >> "$MANIFEST"
+                fi
+            fi
+        done || exit 1
+    fi
+done
+
+mkdir -p constant/triSurface
+cp "$GEOM_SRC" constant/triSurface/ahmed_body.stl || exit 1
+
+if [ -n "${NPROCS:-}" ]; then
+    case "$NPROCS" in
+        ''|*[!0-9]*|0|1)
+            echo "Error: NPROCS must be an integer >= 2 (got '$NPROCS')." >&2
+            exit 1
+            ;;
+    esac
+    sed -i.bak "s/^numberOfSubdomains[[:space:]].*;/numberOfSubdomains ${NPROCS};/" system/decomposeParDict && rm -f system/decomposeParDict.bak
+fi
+
+# mesh
+runApplication surfaceFeatureExtract || exit 1
+runApplication blockMesh || exit 1
+runApplication decomposePar -copyZero || exit 1
+runParallel snappyHexMesh -overwrite || exit 1
+
+rm -f processor*/0/*Level* 0/*Level*
+
+# solve
+runParallel patchSummary || exit 1
+runParallel renumberMesh -overwrite || exit 1
+runParallel potentialFoam -initialiseUBCs -noFunctionObjects || exit 1
+runParallel "$(getApplication)" || exit 1
+
+# optional reconstruction (set RECONSTRUCT=false on large cloud nodes to save single-core time)
+if [ "$RECONSTRUCT" = "true" ]; then
+    runApplication reconstructParMesh -constant || exit 1
+    runApplication reconstructPar -latestTime || exit 1
+fi
+
+#------------------------------------------------------------------------------

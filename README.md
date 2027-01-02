@@ -34,7 +34,7 @@ All geometries in `geometry/` follow the **ERCOFTAC Classic Benchmark (Case 9.4 
 > When comparing against external CFD studies that include untared stilt forces and/or normalize by the combined body + front-stilt optical silhouette ($0.112032 + 2 \times 0.030 \times 0.050 = 0.115032\text{ m}^2$), note that the denominator alone shifts $C_d$ and $C_l$ by **$2.68\%$** ($0.115032 / 0.112032 = 1.02678$), while physical stilt drag accounts for $\Delta C_d \approx 0.015\text{–}0.020$.
 
 #### Running a Case
-Each OpenFOAM case stages the requested slant-angle STL from `geometry/` automatically (default `ANGLE=25`, `6` MPI subdomains):
+Each OpenFOAM case stages shared dictionaries from `openfoam_common/` and the requested slant-angle STL from `geometry/` automatically (default `ANGLE=25`, `6` MPI subdomains):
 ```bash
 cd openfoam_rans
 ./Allrun                              # runs 25-degree slant angle (default 6 MPI ranks)

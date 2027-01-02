@@ -22,7 +22,7 @@ jobs:
         run: python3 tests/verify_repo.py
 
       - name: ShellCheck OpenFOAM run scripts
-        run: shellcheck openfoam_rans/Allrun openfoam_rans/Allclean openfoam_les/Allrun openfoam_les/Allclean
+        run: shellcheck openfoam_common/Allrun openfoam_common/Allclean openfoam_rans/Allrun openfoam_rans/Allclean openfoam_les/Allrun openfoam_les/Allclean
 
       - name: Test Gmsh geometry generator (STL + STEP)
         run: |
@@ -69,23 +69,24 @@ jobs:
                 echo "=== Smoke testing ${case_name} (ANGLE=${angle}) ==="
                 rm -rf /tmp/work && mkdir -p /tmp/work
                 cp -r /repo/geometry "/tmp/work/geometry"
+                cp -r /repo/openfoam_common "/tmp/work/openfoam_common"
                 cp -r "/repo/${case_name}" "/tmp/work/${case_name}"
                 cd "/tmp/work/${case_name}"
 
                 # Coarse ~35k-cell override preserving underbody 50mm gap, all 5 STL patches (30mm stilts) & .eMesh snapping
-                foamDictionary -entry addLayers -set false system/snappyHexMeshDict
-                foamDictionary -entry castellatedMeshControls.refinementRegions -set "{}" system/snappyHexMeshDict
+                foamDictionary -disableFunctionEntries -entry addLayers -set false system/snappyHexMeshDict
+                foamDictionary -disableFunctionEntries -entry castellatedMeshControls.refinementRegions -set "{}" system/snappyHexMeshDict
                 sed -E -i "s/(^|[[:space:]])level[[:space:]]+[0-9]+;/\1level 4;/g" system/snappyHexMeshDict
                 sed -E -i "s/(^|[[:space:]])level[[:space:]]+\([[:space:]]*[0-9]+[[:space:]]+[0-9]+[[:space:]]*\);/\1level (4 4);/g" system/snappyHexMeshDict
-                foamDictionary -entry castellatedMeshControls.refinementSurfaces.ahmed_body.regions.stilts.level -set "(4 5)" system/snappyHexMeshDict
+                foamDictionary -disableFunctionEntries -entry castellatedMeshControls.refinementSurfaces.ahmed_body.regions.stilts.level -set "(4 5)" system/snappyHexMeshDict
 
                 if [ "$case_name" = "openfoam_rans" ]; then
-                  foamDictionary -entry endTime -set 3 system/controlDict
-                  foamDictionary -entry writeInterval -set 3 system/controlDict
+                  foamDictionary -disableFunctionEntries -entry endTime -set 3 system/controlDict
+                  foamDictionary -disableFunctionEntries -entry writeInterval -set 3 system/controlDict
                 else
-                  foamDictionary -entry deltaT -set 1e-6 system/controlDict
-                  foamDictionary -entry endTime -set 3e-6 system/controlDict
-                  foamDictionary -entry writeInterval -set 3 system/controlDict
+                  foamDictionary -disableFunctionEntries -entry deltaT -set 1e-6 system/controlDict
+                  foamDictionary -disableFunctionEntries -entry endTime -set 3e-6 system/controlDict
+                  foamDictionary -disableFunctionEntries -entry writeInterval -set 3 system/controlDict
                 fi
 
                 NPROCS=2 ANGLE="$angle" RECONSTRUCT=true ./Allrun
@@ -108,6 +109,10 @@ jobs:
                 fi
 
                 ./Allclean
+                if [ -e .staged_from_common ] || [ -e system/blockMeshDict ]; then
+                  echo "Error: Allclean failed to remove staged openfoam_common files in ${case_name}" >&2
+                  exit 1
+                fi
               }
 
               run_smoke_case openfoam_rans 25
